@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automação por Agentes de IA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Work+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    /* Gertec Brand Colors */
+    --azul:        #123063;
+    --azul-escuro: #0a1f3d;
+    --azul-claro:  #5787cf;
+    --amarelo:     #ffd30b;
+    --amarelo-esc: #dea712;
+    --branco:      #ffffff;
+    /* Surfaces */
+    --bg:       #0a1f3d;
+    --surface:  #123063;
+    --surface2: #0d2650;
+    --surface3: #091a35;
+    --border:   rgba(255,211,11,0.2);
+    --border2:  rgba(87,135,207,0.25);
+    /* Text */
+    --text:   #ffffff;
+    --muted:  rgba(255,255,255,0.72);
+    /* Semantic */
+    --verde:  #3ecf82;
+    --auto:   #3ecf82;
+    --super:  #5787cf;
+    --manual: #f0b429;
+    --danger: #e05555;
+    --ok:     #3ecf82;
+  }
+
+  body { font-family: 'Work Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 0 80px; }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--azul-escuro);
+    border-bottom: 3px solid var(--amarelo);
+    padding: 36px 24px 32px;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 900px; height: 200px;
+    border: 6px solid var(--amarelo);
+    border-radius: 50%;
+    opacity: .07;
+    pointer-events: none;
+  }
+  .header-inner { max-width: 960px; margin: 0 auto; }
+  .eyebrow { font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--amarelo); margin-bottom: 10px; }
+  h1 { font-family: 'Outfit', sans-serif; font-size: clamp(26px, 5vw, 44px); font-weight: 800; line-height: 1.1; color: var(--branco); margin-bottom: 12px; }
+  h1 span { color: var(--amarelo); }
+  .subtitle { color: var(--muted); font-size: 15px; max-width: 540px; line-height: 1.6; font-weight: 400; }
+
+  /* ── LEGEND ── */
+  .legend { max-width: 960px; margin: 0 auto 28px; padding: 0 24px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); font-family: 'Work Sans', sans-serif; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── SUMMARY BAR ── */
+  .summary-bar {
+    max-width: 960px; margin: 0 auto 28px; padding: 0 24px;
+  }
+  .summary-inner {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 28px;
+    display: flex; flex-wrap: wrap; gap: 18px 36px; align-items: center;
+    border-left: 4px solid var(--amarelo);
+  }
+  .stat { text-align: center; }
+  .stat-n { font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 800; color: var(--amarelo); line-height: 1; }
+  .stat-n.super { color: var(--azul-claro); }
+  .stat-n.manual { color: var(--amarelo-esc); }
+  .stat-n.danger { color: var(--danger); }
+  .stat-label { font-size: 10px; color: var(--muted); margin-top: 3px; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; }
+
+  /* ── FILTERS ── */
+  .filters { max-width: 960px; margin: 0 auto 24px; padding: 0 24px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter-btn {
+    background: transparent; border: 1.5px solid var(--border2);
+    color: var(--muted); padding: 6px 16px; border-radius: 999px;
+    font-size: 11px; font-family: 'Outfit', sans-serif; font-weight: 600;
+    cursor: pointer; transition: all .2s; letter-spacing: .3px;
+  }
+  .filter-btn:hover { border-color: var(--amarelo); color: var(--amarelo); }
+  .filter-btn.active { background: var(--amarelo); border-color: var(--amarelo); color: var(--azul-escuro); }
+
+  /* ── SECTORS ── */
+  .sectors { max-width: 960px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; gap: 16px; }
+  .sector-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .sector-card:hover { border-color: rgba(255,211,11,.45); box-shadow: 0 4px 24px rgba(0,0,0,.25); }
+  .sector-header { display: flex; align-items: center; gap: 14px; padding: 16px 20px; cursor: pointer; user-select: none; }
+  .sector-icon {
+    font-size: 20px; width: 42px; height: 42px;
+    background: var(--azul-escuro); border-radius: 10px;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .sector-title { font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; color: var(--branco); flex: 1; }
+  .sector-badges { display: flex; gap: 6px; align-items: center; }
+  .badge { font-size: 10px; padding: 3px 10px; border-radius: 999px; font-family: 'Outfit', sans-serif; font-weight: 700; letter-spacing: .3px; }
+  .badge-auto   { background: rgba(62,207,130,.15); color: #3ecf82; border: 1px solid rgba(62,207,130,.35); }
+  .badge-manual { background: rgba(240,180,41,.15); color: #f0b429; border: 1px solid rgba(240,180,41,.3); }
+  .chevron { color: var(--amarelo); font-size: 11px; transition: transform .25s; margin-left: 6px; }
+  .sector-card.open .chevron { transform: rotate(180deg); }
+  .sector-divider { height: 1px; background: var(--border); margin: 0 20px 14px; }
+
+  .task-list { display: none; padding: 0 20px 18px; flex-direction: column; gap: 10px; }
+  .sector-card.open .task-list { display: flex; }
+
+  /* ── TASK ROW ── */
+  .task-row { background: var(--surface2); border-radius: 10px; border: 1px solid var(--border2); overflow: hidden; transition: border-color .2s; }
+  .task-row:hover { border-color: rgba(255,211,11,.3); }
+  .task-main { display: flex; align-items: flex-start; gap: 12px; padding: 13px 15px; }
+  .task-row.has-example .task-main { cursor: pointer; }
+  .task-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .task-info { flex: 1; }
+  .task-name { font-size: 13px; color: var(--branco); font-weight: 600; font-family: 'Outfit', sans-serif; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .tag-manual {
+    font-size: 9px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(240,180,41,.2); color: #f0b429;
+    font-family: 'Outfit', sans-serif; font-weight: 700; border: 1px solid rgba(240,180,41,.35);
+  }
+  .tag-example {
+    font-size: 9px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(87,135,207,.2); color: #8ab4e8;
+    font-family: 'Outfit', sans-serif; font-weight: 700; cursor: pointer;
+    border: 1px solid rgba(87,135,207,.35);
+  }
+  .task-risk { margin-top: 5px; font-size: 11px; color: var(--muted); line-height: 1.5; display: flex; align-items: flex-start; gap: 5px; }
+  .risk-icon { flex-shrink: 0; }
+  .risk-level {
+    display: inline-flex; align-items: center; font-size: 9px; padding: 2px 8px;
+    border-radius: 999px; font-family: 'Outfit', sans-serif; font-weight: 700;
+    margin-left: auto; flex-shrink: 0; letter-spacing: .4px;
+  }
+  .risk-low  { background: rgba(76,175,131,.15); color: #6ecfa0; border: 1px solid rgba(76,175,131,.3); }
+  .risk-med  { background: rgba(255,211,11,.12); color: var(--amarelo); border: 1px solid rgba(255,211,11,.25); }
+  .risk-high { background: rgba(224,85,85,.15);  color: #f08080; border: 1px solid rgba(224,85,85,.3); }
+
+  /* ── EXAMPLE PANEL ── */
+  .example-panel { display: none; border-top: 1px solid var(--border); background: var(--surface3); }
+  .task-row.example-open .example-panel { display: block; }
+  .example-tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 15px; }
+  .ex-tab {
+    font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .4px;
+    padding: 10px 16px; cursor: pointer; color: var(--muted);
+    border-bottom: 2px solid transparent; transition: all .15s; white-space: nowrap;
+  }
+  .ex-tab:hover { color: var(--amarelo); }
+  .ex-tab.active { color: var(--amarelo); border-bottom-color: var(--amarelo); }
+  .ex-content { padding: 15px; }
+  .ex-pane { display: none; }
+  .ex-pane.active { display: block; }
+
+  /* ── BRIEFING ── */
+  .briefing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  @media (max-width: 600px) { .briefing-grid { grid-column: 1fr; } }
+  .brief-block { background: var(--surface); border: 1px solid var(--border2); border-radius: 8px; padding: 11px 13px; }
+  .brief-label { font-family: 'Outfit', sans-serif; font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--amarelo); margin-bottom: 5px; opacity: .8; }
+  .brief-value { font-size: 12px; color: var(--text); line-height: 1.55; font-family: 'Work Sans', sans-serif; }
+  .brief-value.accent { color: var(--amarelo); font-weight: 700; }
+  .brief-value.warn { color: var(--amarelo-esc); }
+  .tech-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .chip { font-size: 10px; padding: 2px 9px; border-radius: 999px; background: rgba(87,135,207,.15); color: #8ab4e8; font-family: 'Outfit', sans-serif; font-weight: 600; border: 1px solid rgba(87,135,207,.3); }
+
+  .flow-steps { display: flex; flex-direction: column; }
+  .flow-step { display: flex; gap: 14px; }
+  .flow-step-left { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 32px; }
+  .flow-num { width: 26px; height: 26px; border-radius: 50%; background: var(--azul); border: 2px solid var(--amarelo); display: flex; align-items: center; justify-content: center; font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 800; color: var(--amarelo); flex-shrink: 0; z-index: 1; }
+  .flow-line { width: 1px; flex: 1; background: rgba(255,211,11,.2); margin: 4px 0; min-height: 16px; }
+  .flow-step:last-child .flow-line { display: none; }
+  .flow-body { padding: 2px 0 18px; flex: 1; }
+  .flow-title { font-size: 13px; font-weight: 700; color: var(--branco); margin-bottom: 3px; font-family: 'Outfit', sans-serif; }
+  .flow-desc { font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .flow-actor { display: inline-block; font-size: 9px; padding: 2px 7px; border-radius: 4px; font-family: 'Outfit', sans-serif; font-weight: 700; margin-bottom: 5px; letter-spacing: .3px; }
+  .actor-ai     { background: rgba(62,207,130,.15); color: #3ecf82; border: 1px solid rgba(62,207,130,.35); }
+  .actor-human  { background: rgba(240,180,41,.15); color: #f0b429; border: 1px solid rgba(240,180,41,.3); }
+  .actor-system { background: rgba(87,135,207,.2); color: #7aaee8; border: 1px solid rgba(87,135,207,.4); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="eyebrow">Gertec · Análise Interna</div>
+    <h1>Automação por <span>Agentes de IA</span></h1>
+    <p class="subtitle">Mapeamento de tarefas repetitivas por setor — potencial de automação, riscos e exemplos práticos de implementação.</p>
+  </div>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#3ecf82"></div> Totalmente automatizável</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#5787cf"></div> Com supervisão</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f0b429"></div> Interação manual</div>
+  <div class="legend-item"><span class="risk-level risk-low" style="margin:0">BAIXO</span><span class="risk-level risk-med" style="margin:0 0 0 4px">MÉDIO</span><span class="risk-level risk-high" style="margin:0 0 0 4px">ALTO</span></div>
+  <div class="legend-item"><span class="tag-example" style="cursor:default">▶ VER EXEMPLO</span>&nbsp;clique para ver a implementação</div>
+</div>
+
+<div class="summary-bar">
+  <div class="summary-inner">
+    <div class="stat"><div class="stat-n" id="totalCount">0</div><div class="stat-label">Tarefas mapeadas</div></div>
+    <div class="stat"><div class="stat-n" id="autoCount">0</div><div class="stat-label">Automatizáveis</div></div>
+    <div class="stat"><div class="stat-n super" id="supervisedCount">0</div><div class="stat-label">Com supervisão</div></div>
+    <div class="stat"><div class="stat-n manual" id="manualCount">0</div><div class="stat-label">Manuais</div></div>
+    <div class="stat"><div class="stat-n danger" id="highRiskCount">0</div><div class="stat-label">Risco alto</div></div>
+  </div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" data-filter="all">Todos</button>
+  <button class="filter-btn" data-filter="auto">Automatizável</button>
+  <button class="filter-btn" data-filter="supervised">Com supervisão</button>
+  <button class="filter-btn" data-filter="manual">Manual</button>
+  <button class="filter-btn" data-filter="high">Risco alto</button>
+  <button class="filter-btn" data-filter="example">Com exemplo ▶</button>
+</div>
+
+<div class="sectors" id="sectors"></div>
+
+<script>
+const data = [
+  { id:"financeiro", icon:"🏦", label:"Financeiro / Contabilidade", tasks:[
+    { name:"Conciliação bancária", type:"supervised", risk:"med", riskNote:"Erros podem gerar inconsistências contábeis; necessário reconciliação final por humano.",
+      example:{ briefing:{ objetivo:"Comparar lançamentos do ERP com o extrato bancário diário, identificar divergências e gerar relatório para o contador validar.", gatilho:"Diariamente às 08h00 ou ao receber arquivo OFX/CSV do banco.", ferramentas:["Python / Pandas","API Banco (OFX)","ERP (SAP/TOTVS)","E-mail SMTP"], economia:"~2h/dia por analista", supervisao:"Contador valida divergências antes de fechar" },
+        flow:[
+          {actor:"system",title:"Gatilho automático",desc:"Cron dispara às 08h00 ou webhook detecta novo arquivo OFX na caixa de e-mail."},
+          {actor:"ai",title:"Download e parsing do extrato",desc:"Agente baixa o extrato bancário e faz o parse de todos os lançamentos do dia."},
+          {actor:"ai",title:"Consulta ao ERP",desc:"Agente consulta via API os lançamentos contábeis do mesmo período."},
+          {actor:"ai",title:"Matching e identificação de divergências",desc:"Algoritmo cruza registros por valor, data e descrição. Classifica: ✓ conciliado, ⚠ divergente ou ✗ não encontrado."},
+          {actor:"ai",title:"Geração do relatório",desc:"Gera planilha Excel com aba de conciliados e aba de pendências com destaque colorido."},
+          {actor:"human",title:"Revisão pelo contador",desc:"Contador analisa apenas as divergências e aprova ou corrige manualmente."},
+          {actor:"ai",title:"Lançamento das correções aprovadas",desc:"Após aprovação, agente registra os ajustes no ERP automaticamente."}
+        ]
+      }
+    },
+    { name:"Lançamento de notas fiscais", type:"auto", risk:"low", riskNote:"Processo estruturado, baixo risco com validação de schema e regras de negócio.",
+      example:{ briefing:{ objetivo:"Ler NF-e recebidas por e-mail ou SEFAZ, extrair dados e lançar automaticamente no ERP sem intervenção humana.", gatilho:"Chegada de XML de NF-e na caixa de e-mail monitorada ou polling via API SEFAZ.", ferramentas:["Python","API SEFAZ","ERP API","XML Parser"], economia:"~3h/dia em empresas com alto volume", supervisao:"Nenhuma — rejeições alertadas por e-mail" },
+        flow:[
+          {actor:"system",title:"Monitoramento de e-mail / SEFAZ",desc:"Agente monitora caixa de entrada ou faz polling na API da SEFAZ a cada 15 minutos."},
+          {actor:"ai",title:"Download e validação do XML",desc:"Baixa o XML, valida a assinatura digital e o schema XSD da NF-e."},
+          {actor:"ai",title:"Extração de dados",desc:"Extrai CNPJ emitente, itens, valores, impostos (ICMS, PIS, COFINS), chave de acesso."},
+          {actor:"ai",title:"De-para de fornecedores",desc:"Cruza CNPJ com cadastro de fornecedores do ERP. Se não encontrar, cria rascunho e alerta."},
+          {actor:"ai",title:"Lançamento no ERP",desc:"Chama a API do ERP para criar o lançamento contábil com todos os campos preenchidos."},
+          {actor:"system",title:"Confirmação e arquivo",desc:"Move XML para pasta de processados e envia confirmação de recebimento ao fornecedor."}
+        ]
+      }
+    },
+    { name:"Aprovação de pagamentos e transferências", type:"manual", risk:"high", riskNote:"Decisão financeira crítica; fraude ou erro pode causar dano irreversível. Humano obrigatório." },
+    { name:"Verificação de inadimplência", type:"auto", risk:"low", riskNote:"Consulta a bases de dados e geração de relatórios; sem decisão crítica envolvida.",
+      example:{ briefing:{ objetivo:"Consultar clientes com faturas vencidas, classificar por faixa de atraso e disparar lembretes automáticos.", gatilho:"Todo dia útil às 07h30.", ferramentas:["ERP API","Python","WhatsApp API","E-mail"], economia:"~1h/dia do analista de cobrança", supervisao:"Nenhuma para geração do relatório" },
+        flow:[
+          {actor:"system",title:"Gatilho diário",desc:"Cron job dispara às 07h30 em dias úteis."},
+          {actor:"ai",title:"Consulta faturas vencidas",desc:"Busca no ERP todas as faturas com vencimento < hoje e status = 'aberta'."},
+          {actor:"ai",title:"Classificação por faixa",desc:"Agrupa por: 1-7 dias, 8-30 dias, 31-60 dias e >60 dias."},
+          {actor:"ai",title:"Disparo de lembretes automáticos",desc:"Para clientes de 1-7 dias: envia WhatsApp/e-mail automático de lembrete amigável."},
+          {actor:"ai",title:"Relatório para o gestor",desc:"Gera dashboard com totais por faixa, top 10 devedores e envia ao gestor."}
+        ]
+      }
+    },
+    { name:"Fechamento de caixa", type:"supervised", risk:"med", riskNote:"IA consolida dados, mas divergências exigem revisão humana antes de fechar." }
+  ]},
+  { id:"rh", icon:"👥", label:"RH / Pessoas", tasks:[
+    { name:"Controle de ponto e ausências", type:"auto", risk:"low", riskNote:"Integração com relógio de ponto e geração automática de relatórios de frequência.",
+      example:{ briefing:{ objetivo:"Importar registros de ponto, calcular horas trabalhadas, extras e ausências e gerar relatório diário por gestor.", gatilho:"Todo dia às 23h59 (fechamento do dia).", ferramentas:["REP API","Python","ERP/HCM API","E-mail"], economia:"~3h/dia do setor de DP", supervisao:"Afastamentos e faltas justificadas revisadas pelo gestor" },
+        flow:[
+          {actor:"system",title:"Coleta de batidas",desc:"Agente consulta a API do REP e baixa todas as marcações do dia."},
+          {actor:"ai",title:"Cálculo de jornada",desc:"Calcula horas trabalhadas aplicando regras de turno, tolerâncias e intervalos."},
+          {actor:"ai",title:"Identificação de irregularidades",desc:"Detecta ausências, atrasos, saídas antecipadas, horas extras e esquecimentos."},
+          {actor:"ai",title:"Cruzamento com escalas",desc:"Compara com a escala planejada no HCM para validar folgas e plantões."},
+          {actor:"ai",title:"Relatório por gestor",desc:"Gera relatório individualizado por área e envia automaticamente para cada gestor."},
+          {actor:"human",title:"Justificativas (quando necessário)",desc:"Colaborador ou gestor justifica irregularidades via sistema."}
+        ]
+      }
+    },
+    { name:"Resposta a dúvidas de colaboradores", type:"auto", risk:"low", riskNote:"Chatbot/agente com base de conhecimento de RH. Baixo risco com escalada para humano.",
+      example:{ briefing:{ objetivo:"Agente conversacional que responde dúvidas de RH (férias, holerite, benefícios) com escalada para humano quando necessário.", gatilho:"Mensagem recebida no canal de atendimento (WhatsApp, Teams, Intranet).", ferramentas:["Claude API","Base de conhecimento RH","RAG","Teams/WhatsApp API"], economia:"~60-70% das dúvidas sem humano", supervisao:"Escalada automática quando confiança < 80% ou assunto sensível" },
+        flow:[
+          {actor:"system",title:"Recebimento da mensagem",desc:"Usuário envia pergunta via Teams, WhatsApp ou portal do colaborador."},
+          {actor:"ai",title:"Classificação da intenção",desc:"LLM classifica: férias, holerite, benefícios, ponto, demissão, outro."},
+          {actor:"ai",title:"Busca na base de conhecimento (RAG)",desc:"Consulta documentos de RH, políticas internas e convenção coletiva via busca semântica."},
+          {actor:"ai",title:"Geração da resposta",desc:"LLM formula resposta personalizada com base no contexto real do colaborador."},
+          {actor:"ai",title:"Avaliação de confiança",desc:"Se confiança < 80% ou tópico sensível (demissão, assédio), redireciona para humano."},
+          {actor:"human",title:"Escalada (quando necessário)",desc:"Analista de RH recebe contexto completo da conversa e assume o atendimento."}
+        ]
+      }
+    },
+    { name:"Atualização de cadastros", type:"supervised", risk:"med", riskNote:"Dados sensíveis (LGPD); alterações críticas precisam de validação humana." },
+    { name:"Triagem de currículos", type:"supervised", risk:"high", riskNote:"Risco de viés algorítmico e discriminação. Decisão final deve ser sempre humana." },
+    { name:"Onboarding de novos funcionários", type:"supervised", risk:"med", riskNote:"IA automatiza envio de documentos e acessos, mas acolhimento exige toque humano.",
+      example:{ briefing:{ objetivo:"Automatizar o fluxo burocrático do onboarding: coleta de documentos, criação de acessos e envio de materiais de boas-vindas.", gatilho:"Admissão aprovada no HCM com data de início definida.", ferramentas:["HCM API","AD/Okta API","DocuSign","E-mail/Teams","Jira/Asana"], economia:"~4h de trabalho manual de RH e TI por novo colaborador", supervisao:"Gestor faz check-in presencial no 1º dia; RH valida documentos enviados" },
+        flow:[
+          {actor:"system",title:"Evento de admissão",desc:"Webhook do HCM dispara quando contrato é assinado e data de início é confirmada."},
+          {actor:"ai",title:"Coleta de documentos",desc:"Envia link seguro (DocuSign) para o colaborador enviar RG, CPF, comprovante e dados bancários."},
+          {actor:"ai",title:"Criação de acessos de TI",desc:"Provisiona conta no AD/Okta, e-mail corporativo, licenças e acessos padrão da área."},
+          {actor:"ai",title:"Envio do kit de boas-vindas",desc:"Envia e-mail com manual do colaborador, código de conduta, políticas e calendário dos primeiros dias."},
+          {actor:"ai",title:"Checklist automático",desc:"Monitora itens pendentes e envia lembretes sobre documentos não enviados."},
+          {actor:"human",title:"Recepção no 1º dia",desc:"Gestor e RH realizam a integração presencial/virtual."}
+        ]
+      }
+    }
+  ]},
+  { id:"ti", icon:"🖥️", label:"TI / Tecnologia", tasks:[
+    { name:"Triagem de chamados de helpdesk", type:"auto", risk:"low", riskNote:"Classificação e roteamento de tickets com NLP; bem estabelecido no mercado.",
+      example:{ briefing:{ objetivo:"Classificar novos chamados por categoria, urgência e equipe, e resolver automaticamente casos conhecidos.", gatilho:"Abertura de novo ticket via e-mail, portal ou chat.", ferramentas:["Claude API","Jira Service Desk API","Base de conhecimento","E-mail"], economia:"~50% dos chamados L1 resolvidos sem humano", supervisao:"Problemas complexos ou críticos vão para humano" },
+        flow:[
+          {actor:"system",title:"Recebimento do ticket",desc:"Novo ticket criado via portal, e-mail ou chat integrado ao Jira Service Desk."},
+          {actor:"ai",title:"Análise do conteúdo",desc:"LLM classifica: categoria (hardware, software, acesso, rede), urgência (1-4) e SLA."},
+          {actor:"ai",title:"Busca de solução conhecida",desc:"Consulta base de conhecimento. Se match > 90%, aplica solução automática."},
+          {actor:"ai",title:"Roteamento automático",desc:"Atribui à fila correta (L1, L2, Segurança, Infra) com o analista de menor carga."},
+          {actor:"ai",title:"Resposta inicial ao usuário",desc:"Envia confirmação com previsão de atendimento e passos de autoatendimento."},
+          {actor:"human",title:"Atendimento pelo analista",desc:"Analista recebe ticket já classificado, com histórico e sugestões de solução."}
+        ]
+      }
+    },
+    { name:"Reset de senhas", type:"auto", risk:"low", riskNote:"Automação com verificação de identidade é segura e amplamente adotada.",
+      example:{ briefing:{ objetivo:"Permitir que colaboradores resetem senhas de forma self-service com verificação MFA, sem acionar o helpdesk.", gatilho:"Solicitação do usuário via portal, chatbot ou conta bloqueada.", ferramentas:["Active Directory API","Okta API","SMS OTP","Portal Self-Service"], economia:"~20-30% dos tickets de helpdesk eliminados", supervisao:"Nenhuma — log completo para auditoria" },
+        flow:[
+          {actor:"system",title:"Solicitação de reset",desc:"Usuário acessa portal e informa matrícula ou e-mail."},
+          {actor:"ai",title:"Verificação de identidade (MFA)",desc:"Agente envia código OTP para celular cadastrado."},
+          {actor:"ai",title:"Validação do OTP",desc:"Verifica código informado. Após 3 erros, bloqueia e notifica supervisor."},
+          {actor:"ai",title:"Reset no Active Directory / Okta",desc:"Chama API do AD/Okta para resetar a senha e forçar troca no próximo login."},
+          {actor:"ai",title:"Notificação e registro",desc:"Envia confirmação ao usuário e registra o evento no log de auditoria."}
+        ]
+      }
+    },
+    { name:"Monitoramento de servidores e alertas", type:"auto", risk:"med", riskNote:"IA detecta anomalias, mas resposta a incidentes críticos requer engenheiro.",
+      example:{ briefing:{ objetivo:"Monitorar métricas de infra em tempo real, detectar anomalias com ML, correlacionar alertas e notificar com diagnóstico pronto.", gatilho:"Contínuo — polling a cada 60s; alertas em tempo real.", ferramentas:["Prometheus / Datadog","Python (Isolation Forest)","PagerDuty","Claude API","Slack"], economia:"MTTD cai de ~20min para ~2min", supervisao:"Diagnóstico automático; resposta ao incidente requer engenheiro" },
+        flow:[
+          {actor:"system",title:"Coleta de métricas",desc:"Prometheus/Datadog coleta CPU, memória, disco, latência e taxa de erros."},
+          {actor:"ai",title:"Detecção de anomalias",desc:"Isolation Forest compara métricas atuais com baseline histórico e detecta desvios."},
+          {actor:"ai",title:"Correlação de alertas",desc:"Agrupa alertas relacionados. Identifica causa raiz provável."},
+          {actor:"ai",title:"Diagnóstico automático",desc:"LLM analisa logs das últimas 2h, correlaciona com deploys e escreve diagnóstico."},
+          {actor:"ai",title:"Notificação com contexto",desc:"Envia alerta no Slack/PagerDuty com severidade, métricas afetadas e sugestão de ação."},
+          {actor:"human",title:"Resposta ao incidente",desc:"Engenheiro recebe alerta com diagnóstico pronto e decide a ação."}
+        ]
+      }
+    },
+    { name:"Backup de dados", type:"auto", risk:"low", riskNote:"Totalmente automatizável com agendamento e verificação de integridade." },
+    { name:"Atualização de acessos e permissões", type:"supervised", risk:"high", riskNote:"Excesso ou falta de permissão é risco grave de segurança. Revisão humana necessária." }
+  ]},
+  { id:"cs", icon:"📞", label:"Atendimento ao Cliente", tasks:[
+    { name:"Resposta a tickets e e-mails", type:"auto", risk:"med", riskNote:"Bom para demandas comuns; respostas inadequadas podem gerar insatisfação ou litígio.",
+      example:{ briefing:{ objetivo:"Agente que lê tickets de clientes, classifica, busca a resposta correta e responde automaticamente para casos de baixa complexidade.", gatilho:"Chegada de novo ticket ou e-mail no Zendesk/Freshdesk.", ferramentas:["Claude API","Zendesk API","RAG (FAQ + histórico)","E-mail"], economia:"~50% dos tickets resolvidos sem agente humano", supervisao:"Reclamações, reembolso e assuntos jurídicos sempre vão para humano" },
+        flow:[
+          {actor:"system",title:"Recebimento do ticket",desc:"Webhook do Zendesk dispara ao criar novo ticket por e-mail, chat ou portal."},
+          {actor:"ai",title:"Classificação e sentimento",desc:"LLM analisa intenção (rastreamento, devolução, dúvida, reclamação) e sentimento do cliente."},
+          {actor:"ai",title:"Busca de contexto",desc:"Consulta histórico do cliente (pedidos, interações) e FAQ via busca semântica."},
+          {actor:"ai",title:"Avaliação de complexidade",desc:"Se simples e sentimento neutro: gera resposta. Se complexo ou cliente irritado: escala."},
+          {actor:"ai",title:"Resposta automática",desc:"Redige resposta personalizada, envia pelo canal de origem e fecha o ticket."},
+          {actor:"human",title:"Revisão de casos escalados",desc:"Agente humano recebe o ticket com contexto completo e rascunho de resposta sugerido."}
+        ]
+      }
+    },
+    { name:"Registro de reclamações no sistema", type:"auto", risk:"low", riskNote:"Extração de informações e classificação automática de reclamações." },
+    { name:"Consulta de status de pedidos", type:"auto", risk:"low", riskNote:"Integração com OMS; chatbot resolve sem intervenção humana." },
+    { name:"Atualização de FAQs e base de conhecimento", type:"supervised", risk:"med", riskNote:"IA sugere atualizações com base em interações, mas publicação requer revisão." }
+  ]},
+  { id:"administrativo", icon:"🏢", label:"Administrativo / Facilities", tasks:[
+    { name:"Controle de correspondências e documentos", type:"auto", risk:"low", riskNote:"Digitalização, classificação e roteamento automático de documentos." },
+    { name:"Reserva de salas de reunião", type:"auto", risk:"low", riskNote:"Agente gerencia calendário, conflitos e preferências automaticamente.",
+      example:{ briefing:{ objetivo:"Agente conversacional que recebe pedidos em linguagem natural e faz reserva de sala automaticamente no Google Calendar / Outlook.", gatilho:"Mensagem ao agente via Teams, Slack ou e-mail.", ferramentas:["Claude API","Google Calendar API","Outlook API","Teams/Slack Bot"], economia:"Elimina vai-e-vem manual; resolução em segundos", supervisao:"Nenhuma" },
+        flow:[
+          {actor:"system",title:"Pedido do colaborador",desc:"Usuário envia: 'Reserve a Sala Azul amanhã às 14h por 1h para 5 pessoas'."},
+          {actor:"ai",title:"Extração de parâmetros",desc:"LLM extrai data, horário, duração, número de participantes e sala preferida."},
+          {actor:"ai",title:"Verificação de disponibilidade",desc:"Consulta Google Calendar e verifica se a sala está livre no período."},
+          {actor:"ai",title:"Sugestão de alternativas",desc:"Se ocupada, sugere 2-3 alternativas disponíveis com capacidade adequada."},
+          {actor:"ai",title:"Confirmação e reserva",desc:"Cria o evento, envia convites e confirma para o solicitante."}
+        ]
+      }
+    },
+    { name:"Gestão de fornecedores e contratos", type:"supervised", risk:"med", riskNote:"IA organiza vencimentos e alertas; negociações e renovações são humanas." },
+    { name:"Reposição de material de escritório", type:"auto", risk:"low", riskNote:"Monitoramento de estoque e disparo automático de requisição de compra." }
+  ]},
+  { id:"logistica", icon:"📦", label:"Logística / Supply Chain", tasks:[
+    { name:"Atualização de status de pedidos", type:"auto", risk:"low", riskNote:"Integração com sistemas de rastreamento; completamente automatizável.",
+      example:{ briefing:{ objetivo:"Monitorar transportadoras e atualizar o status de todos os pedidos em tempo real no sistema OMS e notificar o cliente automaticamente.", gatilho:"Polling a cada 30 min nas APIs das transportadoras ou webhook de evento de entrega.", ferramentas:["Python","APIs Transportadoras (Correios, Jadlog, FedEx)","OMS API","WhatsApp/E-mail"], economia:"~2h/dia da equipe de CS em consultas manuais", supervisao:"Nenhuma — desvios críticos (atraso extremo) geram alerta para gestor" },
+        flow:[
+          {actor:"system",title:"Polling nas transportadoras",desc:"Agente consulta APIs das transportadoras a cada 30 min com a lista de pedidos ativos."},
+          {actor:"ai",title:"Parsing de eventos",desc:"Extrai eventos de rastreamento: coletado, em trânsito, saiu para entrega, entregue, tentativa falha."},
+          {actor:"ai",title:"Atualização no OMS",desc:"Atualiza o status do pedido no sistema interno com timestamp e localização."},
+          {actor:"ai",title:"Notificação ao cliente",desc:"Envia WhatsApp ou e-mail automático ao cliente com o novo status e previsão de entrega."},
+          {actor:"ai",title:"Detecção de atraso",desc:"Compara prazo prometido com status atual. Se atrasado, gera alerta interno e notifica CS."}
+        ]
+      }
+    },
+    { name:"Controle de estoque e inventário", type:"auto", risk:"low", riskNote:"IA monitora níveis, gera alertas e dispara reposição automática.",
+      example:{ briefing:{ objetivo:"Monitorar níveis de estoque em tempo real, identificar itens abaixo do ponto de reposição e gerar ordens de compra automaticamente.", gatilho:"Contínuo — atualizado a cada movimentação de entrada/saída no WMS.", ferramentas:["WMS API","ERP API","Python","E-mail/Slack"], economia:"Elimina ruptura de estoque e excesso; ~3h/dia de análise manual", supervisao:"Ordens de compra acima de R<script>0k passam por aprovação humana" },
+        flow:[
+          {actor:"system",title:"Evento de movimentação",desc:"WMS dispara webhook a cada entrada ou saída de mercadoria."},
+          {actor:"ai",title:"Atualização do saldo",desc:"Agente atualiza saldo de cada SKU e recalcula dias de cobertura com base no giro médio."},
+          {actor:"ai",title:"Identificação de ponto de reposição",desc:"Compara saldo atual com estoque mínimo configurado por SKU."},
+          {actor:"ai",title:"Geração da ordem de compra",desc:"Para SKUs abaixo do mínimo, gera automaticamente ordem de compra para o fornecedor preferencial."},
+          {actor:"ai",title:"Alerta de ruptura iminente",desc:"Se cobertura < 3 dias, envia alerta urgente no Slack para o comprador."},
+          {actor:"human",title:"Aprovação de grandes compras",desc:"Compras acima do limite configurado aguardam aprovação do gestor de suprimentos."}
+        ]
+      }
+    },
+    { name:"Emissão de notas fiscais de saída", type:"auto", risk:"med", riskNote:"Erros fiscais têm consequências legais; validação por regras é necessária.",
+      example:{ briefing:{ objetivo:"Gerar e transmitir NF-e de saída automaticamente ao faturar um pedido, aplicando as regras fiscais corretas por UF, produto e cliente.", gatilho:"Pedido com status 'aprovado para faturamento' no OMS.", ferramentas:["Python","API SEFAZ","ERP/Fiscal API","OMS API"], economia:"~4h/dia em empresas com alto volume de pedidos", supervisao:"Rejeições da SEFAZ geram alerta imediato para o fiscal" },
+        flow:[
+          {actor:"system",title:"Evento de faturamento",desc:"OMS dispara webhook quando pedido muda para status 'faturar'."},
+          {actor:"ai",title:"Busca dados do pedido",desc:"Agente consulta OMS: itens, quantidades, valores, dados do cliente e endereço de entrega."},
+          {actor:"ai",title:"Cálculo de impostos",desc:"Aplica regras fiscais: CFOP, ICMS por UF, PIS/COFINS, IPI e Substituição Tributária."},
+          {actor:"ai",title:"Geração do XML da NF-e",desc:"Monta o XML conforme schema da SEFAZ com todos os campos obrigatórios."},
+          {actor:"ai",title:"Transmissão para SEFAZ",desc:"Assina digitalmente e transmite. Aguarda protocolo de autorização."},
+          {actor:"ai",title:"Armazenamento e envio",desc:"Salva XML e DANFE no ERP, envia PDF para o cliente por e-mail."},
+          {actor:"human",title:"Tratamento de rejeições",desc:"Se SEFAZ rejeitar, fiscal recebe alerta com código e motivo para correção."}
+        ]
+      }
+    },
+    { name:"Agendamento de transportes", type:"auto", risk:"low", riskNote:"Otimização de rotas e janelas de entrega pode ser totalmente automatizada.",
+      example:{ briefing:{ objetivo:"Selecionar automaticamente a melhor transportadora para cada pedido e agendar a coleta com base em prazo, custo e região.", gatilho:"Pedido com NF-e autorizada e pronto para despacho.", ferramentas:["Python","APIs Transportadoras","OMS API","Algoritmo de roteirização"], economia:"~15-20% de redução no custo de frete por cotação automática", supervisao:"Nenhuma para rotas padrão; destinos especiais revisados por operador" },
+        flow:[
+          {actor:"system",title:"Pedido pronto para despacho",desc:"OMS dispara evento quando NF-e é autorizada e pedido separado no estoque."},
+          {actor:"ai",title:"Cotação em múltiplas transportadoras",desc:"Agente consulta APIs de Correios, Jadlog, Total Express e outros com CEP, peso e cubagem."},
+          {actor:"ai",title:"Seleção por regra de negócio",desc:"Aplica regra: menor prazo para pedidos urgentes, menor custo para pedidos normais."},
+          {actor:"ai",title:"Agendamento da coleta",desc:"Registra coleta na API da transportadora escolhida e obtém etiqueta de despacho."},
+          {actor:"ai",title:"Atualização no OMS",desc:"Registra transportadora, código de rastreio e prazo previsto no pedido."},
+          {actor:"ai",title:"Notificação ao cliente",desc:"Envia e-mail/WhatsApp com código de rastreio e link de acompanhamento."}
+        ]
+      }
+    },
+    { name:"Conferência de mercadorias recebidas", type:"manual", risk:"med", riskNote:"Requer presença física para inspeção de avarias e divergências no recebimento." }
+  ]},
+  { id:"comercial", icon:"📣", label:"Comercial / Vendas", tasks:[
+    { name:"Atualização do CRM", type:"auto", risk:"low", riskNote:"Agente coleta dados de e-mails e reuniões e registra automaticamente no CRM.",
+      example:{ briefing:{ objetivo:"Ler e-mails e transcrições de reuniões e atualizar automaticamente o CRM com novas informações de clientes, oportunidades e próximos passos.", gatilho:"Novo e-mail recebido/enviado para cliente ou reunião finalizada no calendar.", ferramentas:["Claude API","Gmail/Outlook API","CRM API (Salesforce/HubSpot)","Google Calendar API"], economia:"~1h/dia por vendedor em entrada manual de dados", supervisao:"Nenhuma — vendedor revisa o CRM semanalmente" },
+        flow:[
+          {actor:"system",title:"Trigger de e-mail ou reunião",desc:"Webhook do Gmail ou Calendar notifica agente de nova interação com cliente."},
+          {actor:"ai",title:"Leitura e extração",desc:"LLM lê o e-mail ou transcrição e extrai: empresa, contato, assunto discutido, dores mencionadas, próximos passos."},
+          {actor:"ai",title:"Identificação do cliente no CRM",desc:"Cruza e-mail/domínio com registros existentes no CRM para vincular à conta correta."},
+          {actor:"ai",title:"Atualização da oportunidade",desc:"Atualiza o estágio do pipeline, adiciona nota com resumo da interação e define próxima atividade."},
+          {actor:"ai",title:"Criação de tarefas de follow-up",desc:"Se identificado próximo passo, cria tarefa no CRM com data e responsável."}
+        ]
+      }
+    },
+    { name:"Follow-up com clientes e prospects", type:"supervised", risk:"med", riskNote:"IA sugere e envia mensagens, mas relacionamento estratégico precisa de humano." },
+    { name:"Geração de propostas comerciais", type:"supervised", risk:"med", riskNote:"IA gera rascunho a partir de templates; validação de preços é humana." },
+    { name:"Relatórios de pipeline e funil", type:"auto", risk:"low", riskNote:"Agregação de dados do CRM e geração de dashboards é completamente automatizável.",
+      example:{ briefing:{ objetivo:"Gerar automaticamente relatório semanal de pipeline com análise de funil, forecast e riscos para o gerente comercial.", gatilho:"Toda segunda-feira às 07h00 ou sob demanda.", ferramentas:["CRM API (Salesforce/HubSpot)","Python","Claude API","E-mail/Slack"], economia:"~2h/semana de compilação manual pelo gestor", supervisao:"Nenhuma — gestor lê e age conforme o relatório" },
+        flow:[
+          {actor:"system",title:"Gatilho semanal",desc:"Cron dispara toda segunda-feira às 07h00."},
+          {actor:"ai",title:"Extração de dados do CRM",desc:"Consulta todas as oportunidades abertas, fechadas e perdidas da semana."},
+          {actor:"ai",title:"Cálculo do funil",desc:"Agrupa por estágio, calcula taxa de conversão, ticket médio e velocidade do ciclo."},
+          {actor:"ai",title:"Análise de forecast",desc:"Aplica probabilidade por estágio para projetar receita esperada do mês."},
+          {actor:"ai",title:"Identificação de riscos",desc:"LLM analisa oportunidades sem atividade há >7 dias e sinaliza como em risco."},
+          {actor:"ai",title:"Envio do relatório",desc:"Monta relatório em HTML e envia por e-mail/Slack para o time comercial."}
+        ]
+      }
+    },
+    { name:"Emissão de pedidos", type:"auto", risk:"med", riskNote:"Para pedidos padronizados. Pedidos com exceções ou descontos especiais pedem revisão.",
+      example:{ briefing:{ objetivo:"Converter automaticamente propostas aceitas ou e-mails de confirmação de compra em pedidos no ERP, sem digitação manual.", gatilho:"Cliente responde e-mail com 'aprovado', assina proposta eletrônica ou envia PO por e-mail.", ferramentas:["Claude API","Gmail API","ERP API","CRM API"], economia:"~30 min por pedido eliminados de digitação manual", supervisao:"Pedidos com desconto especial ou fora do catálogo aguardam validação do vendedor" },
+        flow:[
+          {actor:"system",title:"Detecção de aprovação",desc:"Agente monitora e-mails e documentos para detectar sinal de compra (resposta, assinatura ou PO)."},
+          {actor:"ai",title:"Extração dos dados do pedido",desc:"LLM lê o e-mail ou documento e extrai: itens, quantidades, preços, prazo de entrega e condição de pagamento."},
+          {actor:"ai",title:"Validação de regras",desc:"Verifica se preços estão dentro da tabela, se há estoque e se condições estão dentro da política."},
+          {actor:"ai",title:"Criação do pedido no ERP",desc:"Chama API do ERP para criar o pedido de venda com todos os dados extraídos."},
+          {actor:"ai",title:"Confirmação ao cliente",desc:"Envia e-mail de confirmação com número do pedido e prazo de entrega previsto."},
+          {actor:"human",title:"Revisão de exceções",desc:"Pedidos com desvio de preço, desconto especial ou item não catalogado são enviados para o vendedor aprovar."}
+        ]
+      }
+    }
+  ]},
+  { id:"marketing", icon:"📢", label:"Marketing", tasks:[
+    { name:"Publicação em redes sociais", type:"supervised", risk:"med", riskNote:"IA pode criar e agendar conteúdo, mas aprovação humana evita crises de imagem." },
+    { name:"Monitoramento de menções e comentários", type:"auto", risk:"low", riskNote:"Sentiment analysis e categorização automática de menções é madura.",
+      example:{ briefing:{ objetivo:"Monitorar menções à marca em redes sociais e portais, classificar sentimento e gerar relatório diário de reputação.", gatilho:"Contínuo — polling a cada hora em redes sociais e portais de reclamação.", ferramentas:["Claude API","Twitter/X API","Google Alerts","Reclame Aqui API","Slack"], economia:"~2h/dia de monitoramento manual pela equipe", supervisao:"Comentários negativos virais alertam o gestor em tempo real" },
+        flow:[
+          {actor:"system",title:"Coleta de menções",desc:"Agente consulta APIs do Twitter, Instagram, Google Alerts e Reclame Aqui a cada hora."},
+          {actor:"ai",title:"Análise de sentimento",desc:"LLM classifica cada menção: positivo, neutro, negativo, e categoriza o assunto (produto, atendimento, entrega)."},
+          {actor:"ai",title:"Detecção de crise",desc:"Identifica picos de menções negativas ou conteúdo viral desfavorável e dispara alerta imediato."},
+          {actor:"ai",title:"Sugestão de resposta",desc:"Para comentários negativos relevantes, gera rascunho de resposta para o time aprovar."},
+          {actor:"ai",title:"Relatório diário",desc:"Consolida score de reputação, top menções e tendências do dia e envia ao gestor de marketing."}
+        ]
+      }
+    },
+    { name:"Envio de e-mail marketing", type:"auto", risk:"low", riskNote:"Segmentação e envio automatizados; conteúdo validado antes do disparo.",
+      example:{ briefing:{ objetivo:"Segmentar a base de contatos com IA e disparar e-mails personalizados de acordo com comportamento e estágio do funil de cada lead.", gatilho:"Evento de comportamento (abandonou carrinho, baixou material, completou 30 dias sem compra) ou campanha agendada.", ferramentas:["Claude API","CRM/CDP","Mailchimp/RD Station API","Python"], economia:"Aumento de 20-40% na taxa de abertura vs. envio em massa", supervisao:"Conteúdo aprovado uma vez pelo marketing; segmentação e envio são automáticos" },
+        flow:[
+          {actor:"system",title:"Trigger de campanha ou evento",desc:"Agendamento semanal ou evento comportamental do lead (ex: abandonou carrinho)."},
+          {actor:"ai",title:"Segmentação dinâmica",desc:"Agrupa leads por: estágio do funil, última compra, produtos visualizados, região e score de engajamento."},
+          {actor:"ai",title:"Personalização do conteúdo",desc:"LLM adapta assunto e corpo do e-mail para cada segmento, usando nome e histórico do lead."},
+          {actor:"ai",title:"Otimização do horário de envio",desc:"Identifica o melhor horário de abertura por lead com base em histórico de interações."},
+          {actor:"ai",title:"Disparo e monitoramento",desc:"Envia via API do ESP (Mailchimp/RD), monitora opens, cliques e bounces em tempo real."}
+        ]
+      }
+    },
+    { name:"Análise de métricas (Analytics, Ads)", type:"auto", risk:"low", riskNote:"Coleta e sumarização automática de KPIs com geração de insights.",
+      example:{ briefing:{ objetivo:"Coletar KPIs de Google Analytics, Meta Ads e Google Ads diariamente, comparar com metas e gerar sumário de insights em linguagem natural.", gatilho:"Todo dia às 08h00.", ferramentas:["Google Analytics API","Meta Ads API","Google Ads API","Claude API","Slack/E-mail"], economia:"~1h/dia de compilação manual; insights em segundos", supervisao:"Nenhuma — alertas automáticos para desvios acima de 20%" },
+        flow:[
+          {actor:"system",title:"Gatilho diário",desc:"Cron dispara às 08h00 e coleta dados do dia anterior."},
+          {actor:"ai",title:"Coleta de KPIs",desc:"Agente consulta APIs: sessões, conversões, CAC, ROAS, CTR, CPM, CPC por plataforma e campanha."},
+          {actor:"ai",title:"Comparação com metas",desc:"Compara cada métrica com meta mensal e média dos últimos 7 dias."},
+          {actor:"ai",title:"Geração de insights",desc:"LLM analisa variações e escreve parágrafo de insights: o que subiu, o que caiu e possível causa."},
+          {actor:"ai",title:"Alerta de anomalias",desc:"Se alguma métrica variar > 20% vs. média, envia alerta imediato no Slack."},
+          {actor:"ai",title:"Envio do relatório",desc:"Consolida tudo em e-mail diário com tabela de KPIs e seção de insights narrativos."}
+        ]
+      }
+    },
+    { name:"Geração de relatórios de campanhas", type:"auto", risk:"low", riskNote:"Consolidação de dados de múltiplas plataformas e geração de relatório executivo." }
+  ]},
+  { id:"juridico", icon:"⚖️", label:"Jurídico / Compliance", tasks:[
+    { name:"Acompanhamento de prazos processuais", type:"auto", risk:"med", riskNote:"IA monitora publicações e alerta sobre prazos, mas responsabilidade é do advogado.",
+      example:{ briefing:{ objetivo:"Monitorar diariamente o DJe e sistemas de processo eletrônico para detectar publicações relevantes e alertar advogados com antecedência sobre prazos.", gatilho:"Todo dia útil às 06h00 após publicação do DJe.", ferramentas:["Python","API DJe/PJe","Claude API","E-mail/WhatsApp","Agenda jurídica"], economia:"Elimina monitoramento manual diário; reduz risco de perda de prazo", supervisao:"Advogado responsável valida e agenda o prazo no sistema" },
+        flow:[
+          {actor:"system",title:"Download do DJe",desc:"Agente baixa o DJe automaticamente às 06h00 de cada dia útil."},
+          {actor:"ai",title:"Extração de publicações relevantes",desc:"LLM lê o diário e filtra publicações que contenham nomes de clientes ou números de processos cadastrados."},
+          {actor:"ai",title:"Identificação do tipo de prazo",desc:"Classifica a publicação: intimação, citação, sentença, acórdão e extrai o prazo aplicável por tipo."},
+          {actor:"ai",title:"Cálculo da data-limite",desc:"Considera dias úteis, suspensões e feriados para calcular a data-limite do prazo."},
+          {actor:"ai",title:"Alerta ao advogado",desc:"Envia e-mail/WhatsApp para o advogado responsável com resumo da publicação e data-limite."},
+          {actor:"human",title:"Validação e registro",desc:"Advogado confirma o prazo e registra no sistema de gestão jurídica."}
+        ]
+      }
+    },
+    { name:"Atualização de contratos vigentes", type:"supervised", risk:"high", riskNote:"Alterações contratuais têm implicações legais sérias. Revisão jurídica obrigatória." },
+    { name:"Monitoramento do DJe/DOU", type:"auto", risk:"low", riskNote:"Leitura e extração de publicações relevantes é completamente automatizável.",
+      example:{ briefing:{ objetivo:"Ler o DOU diariamente, extrair atos normativos relevantes para o negócio (tributário, trabalhista, regulatório) e enviar resumo para as áreas impactadas.", gatilho:"DOU publicado — todo dia útil pela manhã.", ferramentas:["Python","API DOU (Imprensa Nacional)","Claude API","E-mail por área"], economia:"~1h/dia de leitura manual do DOU; zero publicação relevante perdida", supervisao:"Nenhuma — triagem é automática; leitura completa é humana quando necessário" },
+        flow:[
+          {actor:"system",title:"Download do DOU",desc:"Agente baixa as seções 1, 2 e 3 do DOU via API da Imprensa Nacional."},
+          {actor:"ai",title:"Filtragem por relevância",desc:"LLM lê os atos e filtra apenas os relevantes: portarias, resoluções, instruções normativas que afetam o setor da empresa."},
+          {actor:"ai",title:"Classificação por área",desc:"Categoriza cada ato: tributário (Financeiro), trabalhista (RH), ambiental (Operações), regulatório (Jurídico)."},
+          {actor:"ai",title:"Geração de resumos",desc:"Para cada ato relevante, escreve resumo em linguagem acessível com impacto prático para a empresa."},
+          {actor:"ai",title:"Envio segmentado",desc:"Envia resumo diário para cada área com apenas os atos que a impactam."}
+        ]
+      }
+    },
+    { name:"Checklist de conformidade regulatória", type:"supervised", risk:"high", riskNote:"IA executa o checklist, mas interpretação de normas ambíguas exige especialista." }
+  ]},
+  { id:"operacoes", icon:"🏭", label:"Operações / Produção", tasks:[
+    { name:"Registro de ordens de produção", type:"auto", risk:"low", riskNote:"Integração com MES/ERP para registro automático ao escanear QR/código de barras.",
+      example:{ briefing:{ objetivo:"Registrar ordens de produção automaticamente via leitura de QR code ou RFID no chão de fábrica, sem digitação manual no MES.", gatilho:"Leitura de QR code ou RFID em estação de trabalho ou início de turno.", ferramentas:["MES API","ERP API","Leitor QR/RFID","Python","Painel Chão de Fábrica"], economia:"~45 min/turno de apontamento manual eliminados por linha", supervisao:"Nenhuma — erros de leitura geram alerta para o operador" },
+        flow:[
+          {actor:"system",title:"Leitura do código",desc:"Operador escaneia QR code da ordem de produção ou RFID do produto na estação."},
+          {actor:"ai",title:"Validação da ordem",desc:"Agente valida se a ordem existe, está liberada para produção e se os materiais estão disponíveis."},
+          {actor:"ai",title:"Abertura no MES",desc:"Registra início da produção com timestamp, operador, máquina e turno."},
+          {actor:"ai",title:"Monitoramento em andamento",desc:"Acompanha apontamentos intermediários de quantidade produzida e não-conformidades."},
+          {actor:"ai",title:"Encerramento automático",desc:"Ao escanear código de encerramento, fecha a ordem com totais produzidos, refugos e tempo."},
+          {actor:"ai",title:"Atualização do ERP",desc:"Debita matéria-prima consumida e dá entrada no estoque de produto acabado automaticamente."}
+        ]
+      }
+    },
+    { name:"Apontamento de horas por operação", type:"auto", risk:"low", riskNote:"Sensores IoT e IA coletam e registram automaticamente tempos de ciclo.",
+      example:{ briefing:{ objetivo:"Coletar automaticamente tempos de ciclo e OEE de máquinas via sensores IoT e registrar no MES sem apontamento manual.", gatilho:"Contínuo — sinal de sensor a cada ciclo de máquina.", ferramentas:["Sensores IoT (PLC/OPC-UA)","Python","MES API","Dashboard Produção"], economia:"100% do apontamento manual eliminado; dados em tempo real vs. fim de turno", supervisao:"Paradas não previstas geram alerta automático para o supervisor" },
+        flow:[
+          {actor:"system",title:"Sinal do sensor",desc:"PLC ou sensor IoT envia sinal a cada início e fim de ciclo da máquina via OPC-UA ou MQTT."},
+          {actor:"ai",title:"Cálculo do tempo de ciclo",desc:"Agente calcula tempo de ciclo real, compara com ciclo padrão e classifica: normal, lento ou parada."},
+          {actor:"ai",title:"Registro no MES",desc:"Apontamento automático no MES com timestamp, quantidade produzida e classificação."},
+          {actor:"ai",title:"Cálculo do OEE",desc:"Atualiza em tempo real os indicadores Disponibilidade, Performance e Qualidade da linha."},
+          {actor:"ai",title:"Alerta de parada",desc:"Se máquina ficar parada > X min sem justificativa, envia alerta ao supervisor com duração e impacto."}
+        ]
+      }
+    },
+    { name:"Checklist de qualidade e inspeção", type:"manual", risk:"high", riskNote:"Inspeção física requer visão humana (ou visão computacional embarcada)." },
+    { name:"Controle de manutenção preventiva", type:"auto", risk:"med", riskNote:"IA com dados de sensores agenda manutenção preditiva, mas execução é humana.",
+      example:{ briefing:{ objetivo:"Monitorar vibração, temperatura e horas de uso de máquinas para prever falhas e agendar manutenção antes da quebra.", gatilho:"Contínuo — dados de sensores a cada 5 minutos; análise preditiva diária.", ferramentas:["Sensores IoT (vibração, temperatura)","Python (ML)","CMMS API","E-mail/WhatsApp"], economia:"Redução de 30-50% em paradas não planejadas", supervisao:"Agente agenda; técnico executa a manutenção" },
+        flow:[
+          {actor:"system",title:"Coleta de sensores",desc:"Dados de vibração, temperatura e corrente coletados a cada 5 minutos dos equipamentos."},
+          {actor:"ai",title:"Análise de tendência",desc:"Modelo de ML compara leituras atuais com baseline histórico e detecta tendências de degradação."},
+          {actor:"ai",title:"Score de risco",desc:"Calcula probabilidade de falha nos próximos 7, 14 e 30 dias para cada equipamento."},
+          {actor:"ai",title:"Agendamento de OS",desc:"Para equipamentos com risco > 70% em 7 dias, abre automaticamente Ordem de Serviço no CMMS."},
+          {actor:"ai",title:"Notificação ao técnico",desc:"Envia WhatsApp ao técnico responsável com equipamento, sintoma detectado e janela sugerida."},
+          {actor:"human",title:"Execução da manutenção",desc:"Técnico executa e encerra a OS; dados de intervenção retroalimentam o modelo."}
+        ]
+      }
+    },
+    { name:"Relatórios de produtividade por turno", type:"auto", risk:"low", riskNote:"Geração automática a partir de dados coletados do chão de fábrica.",
+      example:{ briefing:{ objetivo:"Gerar automaticamente ao fim de cada turno um relatório de produtividade com OEE, metas vs. realizado e principais ocorrências.", gatilho:"Encerramento de turno (06h00, 14h00, 22h00).", ferramentas:["MES API","Python","Claude API","E-mail/Dashboard"], economia:"~45 min de compilação manual por turno eliminados", supervisao:"Nenhuma — supervisor lê e age conforme o relatório" },
+        flow:[
+          {actor:"system",title:"Encerramento do turno",desc:"Cron dispara nos horários de virada de turno (06h, 14h, 22h)."},
+          {actor:"ai",title:"Coleta de dados do MES",desc:"Agente busca: ordens produzidas, quantidade realizada vs. planejada, paradas e refugos do turno."},
+          {actor:"ai",title:"Cálculo de OEE",desc:"Calcula Disponibilidade, Performance e Qualidade para cada linha e consolida o OEE do turno."},
+          {actor:"ai",title:"Análise narrativa",desc:"LLM escreve resumo: o que foi bem, principais perdas e recomendações para o próximo turno."},
+          {actor:"ai",title:"Envio do relatório",desc:"Envia e-mail/WhatsApp ao supervisor e gerente com o relatório consolidado."}
+        ]
+      }
+    }
+  ]}
+];
+
+// Totals
+let total=0,autoT=0,supT=0,manT=0,highT=0;
+data.forEach(s=>s.tasks.forEach(t=>{
+  total++; if(t.type==='auto')autoT++; else if(t.type==='supervised')supT++; else manT++;
+  if(t.risk==='high')highT++;
+}));
+document.getElementById('totalCount').textContent=total;
+document.getElementById('autoCount').textContent=autoT;
+document.getElementById('supervisedCount').textContent=supT;
+document.getElementById('manualCount').textContent=manT;
+document.getElementById('highRiskCount').textContent=highT;
+
+const typeColor={auto:'#3ecf82',supervised:'#5787cf',manual:'#f0b429'};
+const riskClass={low:'risk-low',med:'risk-med',high:'risk-high'};
+const riskLabel={low:'BAIXO',med:'MÉDIO',high:'ALTO'};
+const riskIcon={low:'✓',med:'⚠',high:'⛔'};
+const actorClass={ai:'actor-ai',human:'actor-human',system:'actor-system'};
+const actorLabel={ai:'🤖 Agente IA',human:'👤 Humano',system:'⚙️ Sistema'};
+
+const container=document.getElementById('sectors');
+
+data.forEach(sector=>{
+  const autoCount=sector.tasks.filter(t=>t.type==='auto').length;
+  const manualCount=sector.tasks.filter(t=>t.type==='manual').length;
+  const card=document.createElement('div');
+  card.className='sector-card';
+  card.dataset.sector=sector.id;
+
+  const taskRowsHTML=sector.tasks.map(t=>{
+    const hasEx=t.risk!=='high'&&!!t.example;
+    const b=t.example?.briefing;
+    const flow=t.example?.flow||[];
+
+    const briefHTML=b?`<div class="briefing-grid">
+      <div class="brief-block" style="grid-column:1/-1"><div class="brief-label">🎯 Objetivo</div><div class="brief-value">${b.objetivo}</div></div>
+      <div class="brief-block"><div class="brief-label">⚡ Gatilho</div><div class="brief-value">${b.gatilho}</div></div>
+      <div class="brief-block"><div class="brief-label">💰 Economia estimada</div><div class="brief-value accent">${b.economia}</div></div>
+      <div class="brief-block"><div class="brief-label">🔧 Ferramentas</div><div class="tech-chips">${b.ferramentas.map(f=>`<span class="chip">${f}</span>`).join('')}</div></div>
+      <div class="brief-block"><div class="brief-label">👁️ Supervisão</div><div class="brief-value warn">${b.supervisao}</div></div>
+    </div>`:'';
+
+    const flowHTML=flow.length?`<div class="flow-steps">${flow.map((s,i)=>`
+      <div class="flow-step">
+        <div class="flow-step-left"><div class="flow-num">${i+1}</div><div class="flow-line"></div></div>
+        <div class="flow-body">
+          <div class="flow-actor ${actorClass[s.actor]}">${actorLabel[s.actor]}</div>
+          <div class="flow-title">${s.title}</div>
+          <div class="flow-desc">${s.desc}</div>
+        </div>
+      </div>`).join('')}</div>`:'';
+
+    return `<div class="task-row ${hasEx?'has-example':''}" data-type="${t.type}" data-risk="${t.risk}" data-hasex="${hasEx}">
+      <div class="task-main" ${hasEx?'onclick="toggleExample(this)"':''}>
+        <div class="task-dot" style="background:${typeColor[t.type]}"></div>
+        <div class="task-info">
+          <div class="task-name">
+            ${t.name}
+            ${t.type==='manual'?'<span class="tag-manual">👤 MANUAL</span>':''}
+            ${hasEx?'<span class="tag-example">▶ VER EXEMPLO</span>':''}
+          </div>
+          <div class="task-risk">
+            <span class="risk-icon">${riskIcon[t.risk]}</span>
+            <span>${t.riskNote}</span>
+            <span class="risk-level ${riskClass[t.risk]}">${riskLabel[t.risk]}</span>
+          </div>
+        </div>
+      </div>
+      ${hasEx?`<div class="example-panel">
+        <div class="example-tabs">
+          <div class="ex-tab active" data-tab="briefing" onclick="switchTab(this)">📋 Briefing</div>
+          <div class="ex-tab" data-tab="flow" onclick="switchTab(this)">🔄 Fluxo</div>
+        </div>
+        <div class="ex-content">
+          <div class="ex-pane active" data-pane="briefing">${briefHTML}</div>
+          <div class="ex-pane" data-pane="flow">${flowHTML}</div>
+        </div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+
+  card.innerHTML=`
+    <div class="sector-header">
+      <div class="sector-icon">${sector.icon}</div>
+      <div class="sector-title">${sector.label}</div>
+      <div class="sector-badges">
+        <span class="badge badge-auto">🤖 ${autoCount} auto</span>
+        ${manualCount>0?`<span class="badge badge-manual">👤 ${manualCount} manual</span>`:''}
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="sector-divider"></div>
+    <div class="task-list">${taskRowsHTML}</div>`;
+
+  card.querySelector('.sector-header').addEventListener('click',()=>card.classList.toggle('open'));
+  container.appendChild(card);
+});
+
+function toggleExample(el){
+  const row=el.closest('.task-row');
+  const wasOpen=row.classList.contains('example-open');
+  row.classList.toggle('example-open',!wasOpen);
+  const tag=row.querySelector('.tag-example');
+  if(tag)tag.textContent=wasOpen?'▶ VER EXEMPLO':'▼ FECHAR';
+}
+
+function switchTab(tabEl){
+  const panel=tabEl.closest('.example-panel');
+  panel.querySelectorAll('.ex-tab').forEach(t=>t.classList.remove('active'));
+  panel.querySelectorAll('.ex-pane').forEach(p=>p.classList.remove('active'));
+  tabEl.classList.add('active');
+  panel.querySelector(`.ex-pane[data-pane="${tabEl.dataset.tab}"]`).classList.add('active');
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    document.querySelectorAll('.sector-card').forEach(card=>{
+      let visible=0;
+      card.querySelectorAll('.task-row').forEach(row=>{
+        let show=(f==='all')||(f==='auto'&&row.dataset.type==='auto')||(f==='supervised'&&row.dataset.type==='supervised')||(f==='manual'&&row.dataset.type==='manual')||(f==='high'&&row.dataset.risk==='high')||(f==='example'&&row.dataset.hasex==='true');
+        row.classList.toggle('hidden',!show);
+        if(show)visible++;
+      });
+      card.classList.toggle('hidden',visible===0);
+    });
+  });
+});
+
+document.querySelector('.sector-card')?.classList.add('open');
+</script>
+</body>
+</html>
